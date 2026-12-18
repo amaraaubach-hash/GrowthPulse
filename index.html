@@ -1,793 +1,852 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GrowthPulse - Plataforma Integral de Marketing Digital</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    
-    <!-- Módulo SDK de Firebase y Lógica de Autenticación -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, doc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GrowthPulse: SEO e Inbound CRM en un solo lugar</title>
+<meta name="description" content="Atrae tráfico cualificado analizando a tu competencia y convierte cada visita en cliente con GrowthPulse: SEO, CRM y email marketing juntos.">
+<meta name="theme-color" content="#0c111b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GrowthPulse: SEO e Inbound CRM en un solo lugar">
+<meta property="og:description" content="Analiza tu web, entiende a tu competencia y haz seguimiento de cada contacto.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f97316'/%3E%3Cpath d='M5 17h6l3-8 5 14 3-6h5' fill='none' stroke='%230c111b' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyDZi3aI25TsZbjb9c1KzPMGEQLjIScii6g",
-            authDomain: "growthpulse-66a07.firebaseapp.com",
-            projectId: "growthpulse-66a07",
-            storageBucket: "growthpulse-66a07.firebasestorage.app",
-            messagingSenderId: "543270489864",
-            appId: "1:543270489864:web:f7baef1ac41194649266bd",
-            measurementId: "G-QMK6RS22VE"
-        };
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0c111b;
+  --panel: #131a27;
+  --raised: #1b2434;
+  --line: #273247;
+  --field: #61708b;
+  --text: #f2f5fa;
+  --muted: #a6b1c4;
+  --orange: #f97316;
+  --orange-hi: #ff8c3a;
+  --amber: #fbbf24;
+  --good: #4ade80;
+  --bad: #fb8a8a;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scrollbar-gutter: stable; }
+body {
+  margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text);
+  font: 400 1rem/1.6 Onest, system-ui, "Segoe UI", sans-serif;
+}
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2, h3 { line-height: 1.12; text-wrap: balance; font-weight: 700; }
+h1 { font-size: clamp(2.35rem, 6.2vw, 4.5rem); letter-spacing: -.035em; }
+h2 { font-size: clamp(1.75rem, 3.6vw, 2.6rem); letter-spacing: -.025em; }
+h3 { font-size: 1.125rem; line-height: 1.35; }
+a { color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+main { flex: 1; }
+main:focus, h1:focus, h2:focus { outline: none; }
+.wrap { width: min(1160px, 100% - 2.5rem); margin-inline: auto; }
+.lead { color: var(--muted); font-size: 1.125rem; max-width: 56ch; }
+.skip { position: absolute; left: 1rem; top: -5rem; z-index: 50; background: var(--text); color: var(--bg); padding: .6rem 1rem; border-radius: 8px; }
+.skip:focus { top: 1rem; }
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+/* Botones */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: .55rem 1.15rem; border-radius: 10px;
+  border: 1px solid transparent; background: none;
+  font-weight: 600; text-decoration: none; white-space: nowrap;
+  transition: background-color .15s, border-color .15s;
+}
+.btn-main { background: var(--orange); color: #190b02; }
+.btn-main:hover { background: var(--orange-hi); }
+.btn-line { border-color: var(--field); }
+.btn-line:hover { background: var(--raised); }
+.btn:disabled { opacity: .6; cursor: progress; }
+.link { background: none; border: 0; padding: .35rem 0; color: var(--amber); text-decoration: underline; text-underline-offset: 3px; }
 
-        window.currentUser = null;
+/* Cabecera */
+.top { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 1.5rem; min-height: 68px; }
+.brand { display: inline-flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.15rem; letter-spacing: -.02em; text-decoration: none; }
+.brand svg { width: 32px; height: 32px; }
+.menu { display: flex; align-items: center; gap: .25rem; flex: 1; }
+.menu > a { padding: .6rem .85rem; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 500; }
+.menu > a:hover { color: var(--text); }
+.menu > a[aria-current] { color: var(--text); box-shadow: inset 0 -2px var(--orange); border-radius: 0; }
+.account { margin-left: auto; display: flex; align-items: center; gap: .6rem; min-height: 44px; }
+.who { color: var(--muted); max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.burger { display: none; margin-left: auto; }
 
-        // Actualizar la interfaz de usuario de autenticación
-        window.updateAuthUI = function() {
-            const authButtons = document.getElementById('auth-buttons');
-            if (!authButtons) return;
-            
-            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-            
-            if (isLoggedIn) {
-                const userEmail = localStorage.getItem('userEmail') || 'Usuario';
-                authButtons.innerHTML = `
-                    <span class="text-xs text-slate-400 hidden sm:inline"><i class="fa-solid fa-user text-orange-500 mr-1"></i> ${userEmail}</span>
-                    <button onclick="openModal('modal-logout')" class="text-sm hover:text-white text-slate-300 border border-slate-700 px-3 py-1.5 rounded-lg hover:border-slate-500 transition">Cerrar Sesión</button>
-                `;
-            } else {
-                authButtons.innerHTML = `
-                    <button onclick="openModal('modal-login')" class="text-sm hover:text-white text-slate-300 hidden sm:block">Iniciar Sesión</button>
-                    <button onclick="openModal('modal-register')" class="bg-orange-500 hover:bg-orange-600 text-white font-medium text-sm px-4 py-2 rounded-lg transition shadow-lg shadow-orange-500/20">
-                        Prueba Gratis
-                    </button>
-                `;
-            }
-        }
+/* Portada */
+.hero { padding: clamp(3.5rem, 9vw, 7rem) 0 0; overflow: hidden; }
+.hero h1 { max-width: 15ch; }
+.hero .lead { margin: 1.5rem 0 2.25rem; }
+.domain { display: flex; gap: .6rem; max-width: 600px; }
+.domain input { flex: 1; min-width: 0; }
+.input {
+  width: 100%; min-height: 48px; padding: .65rem .95rem;
+  background: var(--panel); border: 1px solid var(--field); border-radius: 10px;
+}
+.input::placeholder { color: #8b98ae; }
+.input[aria-invalid=true] { border-color: var(--bad); }
+.error { color: var(--bad); font-size: .925rem; margin-top: .5rem; }
+.note { color: var(--muted); font-size: .925rem; }
+.pulse { display: block; width: 100%; height: clamp(130px, 20vw, 230px); margin-top: 1.5rem; }
+.pulse path { fill: none; stroke: var(--orange); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 
-        // Monitorear estado de sesión en tiempo real
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                window.currentUser = user;
-                localStorage.setItem('isLoggedIn', 'true');
-                localStorage.setItem('userEmail', user.email);
-            } else {
-                window.currentUser = null;
-                localStorage.removeItem('isLoggedIn');
-                localStorage.removeItem('userEmail');
-            }
-            window.updateAuthUI();
-        });
+/* Recorrido y herramientas */
+.band { padding: clamp(3.5rem, 8vw, 6rem) 0; }
+.band + .band { border-top: 1px solid var(--line); }
+.page { padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(4rem, 8vw, 6rem); }
+.page-head { margin-bottom: 2.5rem; }
+.page-head .lead { margin-top: 1rem; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 5rem); }
+.split h2 + .lead { margin-top: 1rem; }
+.tools > li { padding: 1.5rem 0; border-top: 1px solid var(--line); }
+.tools p { color: var(--muted); margin-top: .35rem; max-width: 52ch; }
+.tools .feat { display: flex; flex-wrap: wrap; gap: .15rem 1.25rem; margin-top: .75rem; font-size: .925rem; }
+.tools .feat li::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--dot); margin-right: .5rem; vertical-align: .1em; }
+.attract { --dot: var(--orange); }
+.convert { --dot: var(--amber); }
+.group-title { margin-bottom: 1.5rem; }
 
-        // Registrar usuario en Firebase (Cierre Inmediato Garantizado)
-        window.handleRegisterFirebase = async (event) => {
-            event.preventDefault();
-            const name = document.getElementById('reg-name').value;
-            const email = document.getElementById('reg-email').value;
-            const password = document.getElementById('reg-password').value;
+/* Editor de fragmento */
+.snippet { background: var(--panel); border-radius: var(--radius); padding: clamp(1.25rem, 3vw, 2.25rem); margin-top: 2rem; }
+.field { margin-bottom: 1.15rem; }
+.field label { display: block; font-weight: 500; margin-bottom: .4rem; }
+.field textarea { resize: vertical; min-height: 104px; }
+.meter { height: 5px; border-radius: 3px; background: var(--raised); margin-top: .5rem; overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: var(--good); border-radius: 3px; }
+.meter.over i { background: var(--bad); }
+.serp { background: #fff; color: #4d5156; border-radius: 10px; padding: 1.25rem; font-family: Arial, sans-serif; overflow-wrap: anywhere; }
+.serp .u { font-size: 14px; line-height: 1.4; color: #202124; }
+.serp .t { font-size: 20px; line-height: 1.3; color: #1a0dab; margin: .3rem 0 .25rem; }
+.serp .d { font-size: 14px; line-height: 1.58; }
+.checks { margin-top: 1.25rem; display: grid; gap: .5rem; }
+.checks li { display: flex; gap: .6rem; }
+.checks b { flex: none; width: 4.6em; font-weight: 600; color: var(--amber); }
+.checks .ok b { color: var(--good); }
 
-            try {
-                // 1. Crear el usuario en Auth
-                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-                const user = userCredential.user;
+/* Métricas */
+.demo { border: 1px solid var(--amber); border-radius: 10px; padding: .8rem 1rem; margin: 1.5rem 0 2.5rem; max-width: 72ch; }
+.site-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 2rem; margin-bottom: 1.25rem; }
+.site-row h3 { font-size: 1.6rem; overflow-wrap: anywhere; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--panel); border-radius: var(--radius); margin-bottom: 1rem; }
+.kpis > div { padding: 1.35rem 1.5rem; }
+.kpis > div + div { border-left: 1px solid var(--line); }
+.kpis dt { color: var(--muted); font-size: .925rem; }
+.kpis dd { font-size: 2rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.3; }
+.kpis dd.sub { font-size: .925rem; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.panels { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1rem; }
+.panel { background: var(--panel); border-radius: var(--radius); padding: 1.5rem; min-width: 0; }
+.panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.seg { display: flex; background: var(--bg); border-radius: 9px; padding: 3px; }
+.seg button { border: 0; background: none; color: var(--muted); border-radius: 7px; min-height: 36px; padding: 0 .8rem; font-size: .925rem; }
+.seg button[aria-pressed=true] { background: var(--raised); color: var(--text); }
+.chart { position: relative; height: 270px; }
+.chart svg { display: block; width: 100%; height: 100%; border-radius: 6px; }
+.chart text { fill: var(--muted); font-size: 12px; }
+.tip { position: absolute; top: 0; pointer-events: none; background: var(--raised); border: 1px solid var(--field); border-radius: 8px; padding: .4rem .7rem; font-size: .875rem; white-space: nowrap; transform: translateX(-50%); }
+.tip strong { display: block; font-size: 1rem; }
+table { width: 100%; border-collapse: collapse; font-size: .925rem; }
+th { text-align: left; color: var(--muted); font-weight: 500; }
+th, td { padding: .7rem 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th + th, td + td { text-align: right; padding-left: .75rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td:first-child { overflow-wrap: anywhere; }
+details { margin-top: 1rem; }
+summary { cursor: pointer; color: var(--muted); padding: .35rem 0; }
 
-                // 2. CIERRE INMEDIATO DE LA VENTANA DE REGISTRO
-                closeModal('modal-register');
-                event.target.reset();
+/* Cierre y pie */
+.closing { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 3rem; }
+.closing .lead { margin-top: .75rem; }
+footer { border-top: 1px solid var(--line); padding: 2.25rem 0; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+footer nav a { text-decoration: none; padding: .4rem 0; }
+footer nav a:hover { color: var(--text); text-decoration: underline; }
+footer .brand { color: var(--text); }
 
-                // 3. Guardar estado local y actualizar UI de inmediato
-                localStorage.setItem('isLoggedIn', 'true');
-                localStorage.setItem('userEmail', email);
-                window.updateAuthUI();
+/* Ventanas */
+dialog {
+  width: min(430px, 100% - 2rem); padding: 1.75rem; color: var(--text);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+}
+dialog::backdrop { background: rgb(5 8 14 / .78); }
+dialog h2 { font-size: 1.5rem; }
+.dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.close { width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; font-size: 1.6rem; line-height: 1; color: var(--muted); margin: -.5rem -.6rem -.5rem 0; }
+.close:hover { background: var(--raised); color: var(--text); }
+dialog .btn-main { width: 100%; }
+dialog .input { background: var(--bg); }
+.swap { margin-top: 1rem; color: var(--muted); }
+.actions { display: flex; gap: .75rem; margin-top: 1.5rem; }
+.actions .btn { flex: 1; width: auto; }
+.form-msg { margin-bottom: 1rem; }
+.form-msg.good { color: var(--good); }
+.toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); z-index: 60; width: max-content; max-width: calc(100% - 2rem); background: var(--text); color: var(--bg); font-weight: 500; padding: .8rem 1.2rem; border-radius: 10px; }
 
-                // 4. Mostrar modal flotante de éxito
-                openModal('modal-success');
-                setTimeout(() => {
-                    closeModal('modal-success');
-                }, 3000);
-
-                // 5. Intentar guardar en Firestore de fondo sin bloquear el flujo visual
-                const now = new Date();
-                setDoc(doc(db, "users", user.uid), {
-                    nombre: name,
-                    email: email,
-                    fechaRegistro: now.toLocaleString('es-ES'),
-                    planPagado: "Ninguno (Prueba Gratuita)",
-                    metodoPago: "Pendiente",
-                    fechaFinPlan: "Sin Suscripción Activa",
-                    isPaid: false
-                }).catch(e => console.log("Nota Firestore:", e.message));
-
-            } catch (error) {
-                let mensaje = error.message;
-                if (error.code === 'auth/email-already-in-use') {
-                    mensaje = "Este correo electrónico ya está registrado. Por favor, inicia sesión.";
-                } else if (error.code === 'auth/weak-password') {
-                    mensaje = "La contraseña es demasiado débil. Usa al menos 6 caracteres.";
-                }
-                alert(mensaje);
-            }
-        };
-
-        // Iniciar sesión
-        window.handleLoginFirebase = async (event) => {
-            event.preventDefault();
-            const email = document.getElementById('login-email').value;
-            const password = document.getElementById('login-password').value;
-
-            try {
-                await signInWithEmailAndPassword(auth, email, password);
-                localStorage.setItem('isLoggedIn', 'true');
-                localStorage.setItem('userEmail', email);
-                window.updateAuthUI();
-                closeModal('modal-login');
-                event.target.reset();
-            } catch (error) {
-                let mensaje = "Error de acceso: Credenciales incorrectas.";
-                if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
-                    mensaje = "Este correo no está registrado o la contraseña es incorrecta.";
-                } else if (error.code === 'auth/wrong-password') {
-                    mensaje = "Contraseña incorrecta.";
-                }
-                alert(mensaje);
-            }
-        };
-
-        // Cerrar sesión
-        window.confirmLogoutFirebase = async () => {
-            try {
-                await signOut(auth);
-            } catch (e) {}
-            localStorage.removeItem('isLoggedIn');
-            localStorage.removeItem('userEmail');
-            window.updateAuthUI();
-            closeModal('modal-logout');
-        };
-
-        // Pasarela de pago con Stripe y registro en BD
-        window.checkoutFirebase = async (stripeUrl, planName) => {
-            if (!window.currentUser) {
-                openModal('modal-register');
-            } else {
-                const now = new Date();
-                const finPlan = new Date();
-                finPlan.setDate(now.getDate() + 30);
-
-                try {
-                    await updateDoc(doc(db, "users", window.currentUser.uid), {
-                        planPagado: planName,
-                        metodoPago: "Stripe Checkout (Tarjeta/GPay/ApplePay)",
-                        fechaFinPlan: finPlan.toLocaleString('es-ES'),
-                        isPaid: true
-                    });
-                } catch (e) {
-                    console.log("Error actualizando plan:", e);
-                }
-
-                window.open(stripeUrl, '_blank');
-            }
-        };
-    </script>
-
-    <script>
-        function navigateTo(pageId) {
-            const pages = document.querySelectorAll('.page-view');
-            pages.forEach(page => page.classList.add('hidden'));
-            
-            const selectedPage = document.getElementById(pageId);
-            if (selectedPage) {
-                selectedPage.classList.remove('hidden');
-            }
-
-            const navLinks = document.querySelectorAll('.nav-link');
-            navLinks.forEach(link => link.classList.remove('text-orange-500', 'font-bold'));
-            
-            const activeLink = document.getElementById('nav-' + pageId);
-            if (activeLink) {
-                activeLink.classList.add('text-orange-500', 'font-bold');
-            }
-            
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function openModal(modalId) {
-            closeModal('modal-login');
-            closeModal('modal-register');
-            closeModal('modal-logout');
-            closeModal('modal-success');
-            const modal = document.getElementById(modalId);
-            if (modal) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            }
-        }
-
-        function closeModal(modalId) {
-            const modal = document.getElementById(modalId);
-            if (modal) {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
-        }
-
-        function updateDomain() {
-            const inputVal = document.getElementById('domain-input').value;
-            const btn = document.getElementById('update-btn');
-            
-            if (inputVal.trim() !== '') {
-                const cleanDomain = inputVal.toLowerCase().replace(/^(https?:\/\/)?(www\.)?/, '');
-                btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Analizando...`;
-                btn.disabled = true;
-
-                setTimeout(() => {
-                    document.getElementById('display-domain').innerText = cleanDomain;
-                    const seed = cleanDomain.length;
-                    
-                    const traffic = Math.floor(seed * 3420 + 8200);
-                    const keywords = Math.floor(seed * 210 + 450);
-                    const leads = Math.floor(seed * 28 + 110);
-                    const health = Math.min(99, Math.floor(seed * 3 + 68));
-                    const dr = Math.min(95, Math.floor(seed * 4 + 35));
-
-                    document.getElementById('metric-traffic').innerText = traffic.toLocaleString();
-                    document.getElementById('metric-keywords').innerText = keywords.toLocaleString();
-                    document.getElementById('metric-leads').innerText = leads.toLocaleString();
-                    document.getElementById('metric-health').innerText = `Salud Web: ${health}/100`;
-                    document.getElementById('metric-dr').innerText = `Autoridad: DR ${dr}`;
-                    
-                    document.getElementById('bar-1').style.height = Math.min(100, Math.max(30, (seed * 3) + 25)) + '%';
-                    document.getElementById('bar-2').style.height = Math.min(100, Math.max(35, (seed * 4) + 35)) + '%';
-                    document.getElementById('bar-3').style.height = Math.min(100, Math.max(40, (seed * 2) + 50)) + '%';
-                    document.getElementById('bar-4').style.height = Math.min(100, Math.max(45, (seed * 5) + 40)) + '%';
-                    document.getElementById('bar-5').style.height = Math.min(100, Math.max(50, (seed * 3) + 60)) + '%';
-                    document.getElementById('bar-6').style.height = Math.min(100, Math.max(60, (seed * 2) + 70)) + '%';
-
-                    document.getElementById('kw-1-name').innerText = `comprar en ${cleanDomain}`;
-                    document.getElementById('kw-2-name').innerText = `${cleanDomain} precios y servicios`;
-                    document.getElementById('kw-3-name').innerText = `alternativas a ${cleanDomain}`;
-                    document.getElementById('kw-4-name').innerText = `opiniones ${cleanDomain}`;
-
-                    btn.innerHTML = `<i class="fa-solid fa-rotate"></i> Actualizar`;
-                    btn.disabled = false;
-                }, 600);
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            if (window.updateAuthUI) window.updateAuthUI();
-        });
-    </script>
+@media (max-width: 900px) {
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .kpis > div:nth-child(3) { border-left: 0; }
+  .kpis > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .panels, .split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 800px) {
+  .burger { display: inline-flex; }
+  .menu { display: none; }
+  .menu.open {
+    display: flex; flex-direction: column; align-items: stretch;
+    position: absolute; inset: 100% 0 auto; padding: 1rem 1.25rem 1.5rem;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .menu > a[aria-current] { box-shadow: inset 3px 0 var(--orange); }
+  .account { margin: .75rem 0 0; flex-wrap: wrap; }
+  .account .btn { flex: 1; }
+}
+@media (max-width: 480px) {
+  .domain { flex-direction: column; }
+  .kpis > div { padding: 1rem; }
+  .kpis dd { font-size: 1.6rem; }
+  .panel { padding: 1.15rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pulse { animation: draw 1.6s ease-out both; }
+  @keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+}
+</style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col">
+<body>
+<a class="skip" href="#contenido" id="skip">Saltar al contenido</a>
 
-    <!-- Navegación Principal -->
-    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur fixed w-full top-0 z-50">
-        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('home')">
-                <div class="bg-orange-500 p-2 rounded-lg text-white font-bold text-xl flex items-center justify-center w-9 h-9">
-                    <i class="fa-solid fa-chart-line me-0.5"></i>
-                </div>
-                <span class="text-xl font-bold tracking-tight text-white">GrowthPulse</span>
-            </div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f97316"/><path d="M5 17h6l3-8 5 14 3-6h5" fill="none" stroke="#0c111b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      GrowthPulse
+    </a>
+    <button class="btn btn-line burger" id="burger" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+    <nav class="menu" id="menu" aria-label="Principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#herramientas">Herramientas</a>
+      <a href="#metricas">Métricas</a>
+      <div class="account" id="account">
+        <button class="btn btn-line" type="button" data-open="login" data-guest>Iniciar sesión</button>
+        <button class="btn btn-main" type="button" data-open="register" data-guest>Crear cuenta</button>
+        <span class="who" id="who" data-member hidden></span>
+        <button class="btn btn-line" type="button" data-open="logout" data-member hidden>Cerrar sesión</button>
+      </div>
+    </nav>
+  </div>
+</header>
 
-            <nav class="hidden md:flex items-center gap-8 text-sm text-slate-300">
-                <button id="nav-home" onclick="navigateTo('home')" class="nav-link text-orange-500 font-bold hover:text-white transition">Inicio</button>
-                <button id="nav-tools" onclick="navigateTo('tools')" class="nav-link hover:text-white transition">Herramientas</button>
-                <button id="nav-metrics" onclick="navigateTo('metrics')" class="nav-link hover:text-white transition">Métricas</button>
-                <button id="nav-pricing" onclick="navigateTo('pricing')" class="nav-link hover:text-white transition">Planes y Precios</button>
-            </nav>
+<main id="contenido" tabindex="-1">
 
-            <div id="auth-buttons" class="flex items-center gap-4">
-                <!-- Generado dinámicamente -->
-            </div>
+  <!-- INICIO -->
+  <div id="view-inicio" class="view">
+    <section class="hero">
+      <div class="wrap">
+        <h1 tabindex="-1">Tómale el pulso a tu web y haz crecer tu negocio</h1>
+        <p class="lead">El poder de los datos SEO con la calidez del Inbound CRM. Atrae tráfico cualificado y convierte cada visita en cliente.</p>
+        <form class="domain" data-domain novalidate>
+          <input class="input" id="hero-domain" name="domain" type="text" inputmode="url" autocapitalize="none" autocomplete="url" spellcheck="false" placeholder="tusitio.com" aria-label="Dominio de tu sitio web" aria-describedby="hero-error">
+          <button class="btn btn-main" type="submit">Ver panel</button>
+        </form>
+        <p class="error" id="hero-error" role="alert" hidden></p>
+      </div>
+      <svg class="pulse" id="pulse" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+    </section>
+
+    <section class="band">
+      <div class="wrap split">
+        <div class="attract">
+          <h2 class="group-title">Atrae a quien ya te busca</h2>
+          <ul class="tools">
+            <li><h3>Investigación de keywords</h3><p>Descubre qué busca tu audiencia y con qué intención.</p></li>
+            <li><h3>Análisis de competencia</h3><p>Compara posiciones, contenidos y enlaces frente a frente.</p></li>
+            <li><h3>Auditoría técnica</h3><p>Encuentra lo que frena tu web: velocidad, enlaces rotos, indexación.</p></li>
+          </ul>
         </div>
-    </header>
+        <div class="convert">
+          <h2 class="group-title">Convierte la visita en cliente</h2>
+          <ul class="tools">
+            <li><h3>Inbound CRM</h3><p>Todos tus contactos y ventas en un embudo visual.</p></li>
+            <li><h3>Email marketing</h3><p>Secuencias que acompañan a cada contacto hasta la compra.</p></li>
+            <li><h3>Automatizaciones</h3><p>Asigna tareas y cualifica contactos sin hacerlo a mano.</p></li>
+          </ul>
+        </div>
+      </div>
+    </section>
 
-    <!-- Contenido Principal (SPA) -->
-    <main class="flex-grow pt-16">
-        <!-- PÁGINA 1: INICIO -->
-        <section id="home" class="page-view">
-            <div class="max-w-5xl mx-auto text-center px-6 pt-20 pb-12">
-                <span class="bg-orange-500/10 text-orange-400 border border-orange-500/20 text-xs px-3 py-1.5 rounded-full font-medium inline-block mb-6">
-                    Solución de Marketing Todo en Uno
-                </span>
-                <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight text-white mb-6 leading-tight">
-                    El poder de los <span class="text-orange-500">Datos SEO</span> con la calidez del <span class="text-amber-400">Inbound CRM</span>
-                </h1>
-                <p class="text-slate-400 text-lg md:text-xl max-w-2xl mx-auto mb-8">
-                    Atrae tráfico cualificado analizando a tu competencia y convierte cada visita en clientes satisfechos.
-                </p>
+    <section class="band">
+      <div class="wrap closing">
+        <div>
+          <h2>Mejora hoy tu resultado en Google</h2>
+          <p class="lead">Escribe tu título y tu descripción y mira cómo quedarían antes de publicarlos. Sin registro.</p>
+        </div>
+        <a class="btn btn-main" href="#herramientas">Probar el editor</a>
+      </div>
+    </section>
+  </div>
 
-                <div class="max-w-2xl mx-auto bg-slate-900 p-2 rounded-xl border border-slate-800 flex flex-col sm:flex-row gap-2 shadow-2xl">
-                    <input type="text" placeholder="Ingresa tu sitio web o palabra clave..." class="bg-transparent px-4 py-3 text-sm text-white focus:outline-none flex-grow">
-                    <button onclick="navigateTo('tools')" class="bg-orange-500 hover:bg-orange-600 text-white font-medium text-sm px-6 py-3 rounded-lg transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-magnifying-glass"></i> Analizar Gratis
-                    </button>
-                </div>
+  <!-- HERRAMIENTAS -->
+  <div id="view-herramientas" class="view page" hidden>
+    <div class="wrap">
+      <div class="page-head">
+        <h1 tabindex="-1">Herramientas</h1>
+        <p class="lead">Análisis SEO y relación con clientes, pensados para trabajar juntos.</p>
+      </div>
+
+      <section aria-labelledby="snippet-title">
+        <h2 id="snippet-title">Así se verá tu página en Google</h2>
+        <div class="snippet split">
+          <div>
+            <div class="field">
+              <label for="s-kw">Palabra clave principal</label>
+              <input class="input" id="s-kw" type="text" value="zapatillas de running">
             </div>
-
-            <div class="border-y border-slate-800 bg-slate-900/50 py-12">
-                <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-                    <div>
-                        <div class="text-3xl md:text-4xl font-extrabold text-white">50M+</div>
-                        <div class="text-slate-400 text-sm mt-1">Palabras clave analizadas</div>
-                    </div>
-                    <div>
-                        <div class="text-3xl md:text-4xl font-extrabold text-white">500K+</div>
-                        <div class="text-slate-400 text-sm mt-1">Dominios rastreados</div>
-                    </div>
-                    <div>
-                        <div class="text-3xl md:text-4xl font-extrabold text-white">+38%</div>
-                        <div class="text-slate-400 text-sm mt-1">Tasa media de conversión</div>
-                    </div>
-                    <div>
-                        <div class="text-3xl md:text-4xl font-extrabold text-white">12K+</div>
-                        <div class="text-slate-400 text-sm mt-1">Proyectos activos</div>
-                    </div>
-                </div>
+            <div class="field">
+              <label for="s-title">Título</label>
+              <input class="input" id="s-title" type="text" value="Zapatillas de running para cada pisada | Tu Tienda">
+              <div class="meter" id="m-title"><i></i></div>
             </div>
+            <div class="field">
+              <label for="s-desc">Descripción</label>
+              <textarea class="input" id="s-desc">Encuentra las zapatillas de running que encajan con tu pisada y tu ritmo. Compara modelos y recibe las tuyas en casa.</textarea>
+              <div class="meter" id="m-desc"><i></i></div>
+            </div>
+            <div class="field">
+              <label for="s-url">Dirección de la página</label>
+              <input class="input" id="s-url" type="text" inputmode="url" autocapitalize="none" spellcheck="false" value="tutienda.com/zapatillas-running">
+            </div>
+          </div>
+          <div>
+            <div class="serp" aria-label="Vista previa del resultado" role="group">
+              <p class="u" id="p-url"></p><p class="t" id="p-title"></p><p class="d" id="p-desc"></p>
+            </div>
+            <ul class="checks" id="checks"></ul>
+            <p class="note" style="margin-top:1.25rem">Vista aproximada: Google puede cambiar el título o la descripción según la búsqueda.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="split" style="margin-top:clamp(3.5rem,8vw,6rem)">
+        <section class="attract">
+          <h2 class="group-title">Atraer</h2>
+          <ul class="tools">
+            <li><h3>SEO y keyword research</h3><p>Descubre qué busca tu audiencia y analiza la estrategia de tu competencia posición a posición.</p>
+              <ul class="feat"><li>Dificultad de keyword</li><li>Intención de búsqueda</li><li>Volumen mensual estimado</li></ul></li>
+            <li><h3>Análisis de competencia</h3><p>Supervisa a tus competidores directos, sus palabras clave y sus mejores enlaces.</p>
+              <ul class="feat"><li>Comparativa frente a frente</li><li>Brechas de contenido</li><li>Monitoreo de autoridad</li></ul></li>
+            <li><h3>Auditoría técnica web</h3><p>Detecta problemas de velocidad, enlaces rotos y errores de indexación.</p>
+              <ul class="feat"><li>Core Web Vitals</li><li>Detección de duplicados</li><li>Informes en PDF</li></ul></li>
+          </ul>
         </section>
-
-        <!-- PÁGINA 2: HERRAMIENTAS -->
-        <section id="tools" class="page-view hidden py-16">
-            <div class="max-w-7xl mx-auto px-6">
-                <div class="text-center max-w-3xl mx-auto mb-16">
-                    <span class="bg-orange-500/10 text-orange-400 border border-orange-500/20 text-xs px-3 py-1.5 rounded-full font-medium inline-block mb-4">
-                        Suite Completa
-                    </span>
-                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Herramientas Diseñadas para Crecer</h2>
-                    <p class="text-slate-400 text-base">Combina análisis técnico profundo de SEO con herramientas amigables de relación con clientes para impulsar tu negocio.</p>
-                </div>
-
-                <div class="grid md:grid-cols-3 gap-8">
-                    <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl hover:border-orange-500/50 transition duration-300 flex flex-col justify-between group">
-                        <div>
-                            <div class="w-14 h-14 bg-orange-500/10 text-orange-400 rounded-xl flex items-center justify-center mb-6 text-2xl group-hover:scale-110 transition duration-300">
-                                <i class="fa-solid fa-magnifying-glass-chart"></i>
-                            </div>
-                            <h3 class="text-xl font-bold text-white mb-3">SEO & Keyword Research</h3>
-                            <p class="text-slate-400 text-sm leading-relaxed mb-6">Descubre qué busca tu audiencia objetivo y analiza la estrategia exacta de tu competencia posición a posición.</p>
-                        </div>
-                        <ul class="space-y-2 text-xs text-slate-300 border-t border-slate-800/80 pt-4">
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-orange-400"></i> Dificultad de Keyword</li>
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-orange-400"></i> Intención de búsqueda</li>
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-orange-400"></i> Volumen mensual estimado</li>
-                        </ul>
-                    </div>
-
-                    <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl hover:border-amber-500/50 transition duration-300 flex flex-col justify-between group">
-                        <div>
-                            <div class="w-14 h-14 bg-amber-500/10 text-amber-400 rounded-xl flex items-center justify-center mb-6 text-2xl group-hover:scale-110 transition duration-300">
-                                <i class="fa-solid fa-users"></i>
-                            </div>
-                            <h3 class="text-xl font-bold text-white mb-3">Inbound CRM</h3>
-                            <p class="text-slate-400 text-sm leading-relaxed mb-6">Organiza tus contactos en embudos visuales, realiza seguimiento detallado de ventas y centraliza la comunicación.</p>
-                        </div>
-                        <ul class="space-y-2 text-xs text-slate-300 border-t border-slate-800/80 pt-4">
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-400"></i> Pipeline de ventas Kanban</li>
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-400"></i> Historial unificado de contactos</li>
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-400"></i> Lead Scoring automático</li>
-                        </ul>
-                    </div>
-
-                    <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl hover:border-emerald-500/50 transition duration-300 flex flex-col justify-between group">
-                        <div>
-                            <div class="w-14 h-14 bg-emerald-500/10 text-emerald-400 rounded-xl flex items-center justify-center mb-6 text-2xl group-hover:scale-110 transition duration-300">
-                                <i class="fa-solid fa-envelope-open-text"></i>
-                            </div>
-                            <h3 class="text-xl font-bold text-white mb-3">Email Marketing</h3>
-                            <p class="text-slate-400 text-sm leading-relaxed mb-6">Diseña secuencias de correo automatizadas para nutrir prospectos y convertirlos en clientes recurrentes.</p>
-                        </div>
-                        <ul class="space-y-2 text-xs text-slate-300 border-t border-slate-800/80 pt-4">
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-400"></i> Editor de correo intuitivo</li>
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-400"></i> Automatización por comportamiento</li>
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-400"></i> Métricas de apertura y clics</li>
-                        </ul>
-                    </div>
-
-                    <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl hover:border-sky-500/50 transition duration-300 flex flex-col justify-between group">
-                        <div>
-                            <div class="w-14 h-14 bg-sky-500/10 text-sky-400 rounded-xl flex items-center justify-center mb-6 text-2xl group-hover:scale-110 transition duration-300">
-                                <i class="fa-solid fa-code-compare"></i>
-                            </div>
-                            <h3 class="text-xl font-bold text-white mb-3">Auditoría Técnica Web</h3>
-                            <p class="text-slate-400 text-sm leading-relaxed mb-6">Detecta errores de velocidad, enlaces rotos y problemas de indexación que frenan el posicionamiento de tu sitio.</p>
-                        </div>
-                        <ul class="space-y-2 text-xs text-slate-300 border-t border-slate-800/80 pt-4">
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> Análisis Core Web Vitals</li>
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> Detección de duplicados</li>
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> Informes exportables en PDF</li>
-                        </ul>
-                    </div>
-
-                    <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl hover:border-purple-500/50 transition duration-300 flex flex-col justify-between group">
-                        <div>
-                            <div class="w-14 h-14 bg-purple-500/10 text-purple-400 rounded-xl flex items-center justify-center mb-6 text-2xl group-hover:scale-110 transition duration-300">
-                                <i class="fa-solid fa-chess-knight"></i>
-                            </div>
-                            <h3 class="text-xl font-bold text-white mb-3">Análisis de Competencia</h3>
-                            <p class="text-slate-400 text-sm leading-relaxed mb-6">Supervisa los movimientos de tus competidores directos, sus palabras clave principales y sus mejores backlinks.</p>
-                        </div>
-                        <ul class="space-y-2 text-xs text-slate-300 border-t border-slate-800/80 pt-4">
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-purple-400"></i> Comparativa frente a frente</li>
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-purple-400"></i> Rastreador de brechas de contenido</li>
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-purple-400"></i> Monitoreo de autoridad</li>
-                        </ul>
-                    </div>
-
-                    <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl hover:border-rose-500/50 transition duration-300 flex flex-col justify-between group">
-                        <div>
-                            <div class="w-14 h-14 bg-rose-500/10 text-rose-400 rounded-xl flex items-center justify-center mb-6 text-2xl group-hover:scale-110 transition duration-300">
-                                <i class="fa-solid fa-bolt"></i>
-                            </div>
-                            <h3 class="text-xl font-bold text-white mb-3">Automatizaciones Inbound</h3>
-                            <p class="text-slate-400 text-sm leading-relaxed mb-6">Crea flujos de trabajo inteligentes para asignar tareas a tu equipo y cualificar prospectos 24/7.</p>
-                        </div>
-                        <ul class="space-y-2 text-xs text-slate-300 border-t border-slate-800/80 pt-4">
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-rose-400"></i> Disparadores personalizados</li>
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-rose-400"></i> Asignación automática de notas</li>
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-rose-400"></i> Notificaciones instantáneas</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
+        <section class="convert">
+          <h2 class="group-title">Convertir</h2>
+          <ul class="tools">
+            <li><h3>Inbound CRM</h3><p>Organiza tus contactos en embudos visuales y centraliza la comunicación.</p>
+              <ul class="feat"><li>Pipeline Kanban</li><li>Historial unificado</li><li>Lead scoring automático</li></ul></li>
+            <li><h3>Email marketing</h3><p>Diseña secuencias automáticas para convertir contactos en clientes recurrentes.</p>
+              <ul class="feat"><li>Editor intuitivo</li><li>Envíos por comportamiento</li><li>Aperturas y clics</li></ul></li>
+            <li><h3>Automatizaciones inbound</h3><p>Crea flujos de trabajo para repartir tareas y cualificar contactos a cualquier hora.</p>
+              <ul class="feat"><li>Disparadores propios</li><li>Asignación automática</li><li>Avisos al instante</li></ul></li>
+          </ul>
         </section>
+      </div>
+    </div>
+  </div>
 
-        <!-- PÁGINA 3: MÉTRICAS AVANZADAS -->
-        <section id="metrics" class="page-view hidden py-16">
-            <div class="max-w-6xl mx-auto px-6">
-                <div class="text-center max-w-3xl mx-auto mb-10">
-                    <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs px-3 py-1.5 rounded-full font-medium inline-block mb-4">
-                        Analítica Avanzada
-                    </span>
-                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Panel de Métricas en Tiempo Real</h2>
-                    <p class="text-slate-400">Examina el rendimiento orgánico y de captación de cualquier dominio con informes interactivos.</p>
-                </div>
+  <!-- MÉTRICAS -->
+  <div id="view-metricas" class="view page" hidden>
+    <div class="wrap">
+      <h1 tabindex="-1">Panel de métricas</h1>
+      <p class="lead" style="margin:1rem 0 1.75rem">Tráfico, keywords y contactos de un dominio, de un vistazo.</p>
+      <form class="domain" data-domain novalidate>
+        <input class="input" id="metric-domain" name="domain" type="text" inputmode="url" autocapitalize="none" autocomplete="url" spellcheck="false" placeholder="tusitio.com" aria-label="Dominio que quieres ver" aria-describedby="metric-error">
+        <button class="btn btn-main" type="submit">Actualizar</button>
+      </form>
+      <p class="error" id="metric-error" role="alert" hidden></p>
+      <p class="demo"><strong>Datos de demostración.</strong> Las cifras son simuladas para enseñar cómo funciona el panel; no miden el sitio real.</p>
 
-                <!-- Buscador de Dominio Interactivo -->
-                <div class="max-w-xl mx-auto bg-slate-900 p-2 rounded-xl border border-slate-800 flex gap-2 mb-10 shadow-xl">
-                    <input id="domain-input" type="text" placeholder="Ingresa un dominio (ej: google.com)" class="bg-transparent px-4 py-2.5 text-sm text-white focus:outline-none flex-grow">
-                    <button id="update-btn" onclick="updateDomain()" class="bg-orange-500 hover:bg-orange-600 text-white font-medium text-sm px-5 py-2.5 rounded-lg transition flex items-center gap-2">
-                        <i class="fa-solid fa-rotate"></i> Actualizar
-                    </button>
-                </div>
+      <div class="site-row" aria-live="polite">
+        <h2 id="site" style="overflow-wrap:anywhere"></h2>
+        <p class="note" id="site-sub"></p>
+      </div>
+      <dl class="kpis" id="kpis"></dl>
 
-                <!-- Dashboard Principal -->
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-2xl">
-                    <!-- Cabecera del Dominio -->
-                    <div class="flex flex-col md:flex-row justify-between md:items-center gap-4 mb-8 border-b border-slate-800 pb-6">
-                        <div>
-                            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Sitio web en análisis</span>
-                            <h4 id="display-domain" class="text-2xl font-bold text-white mt-1">google.com</h4>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span id="metric-health" class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs px-3 py-1.5 rounded-full font-medium flex items-center gap-1.5">
-                                <i class="fa-solid fa-heart-pulse"></i> Salud Web: 92/100
-                            </span>
-                            <span id="metric-dr" class="bg-slate-800 text-slate-300 text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5">
-                                <i class="fa-solid fa-shield-halved text-orange-500"></i> Autoridad: DR 68
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Fila de Tarjetas de KPI -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                        <div class="bg-slate-950 p-5 rounded-xl border border-slate-800/80 hover:border-orange-500/40 transition">
-                            <div class="text-xs text-slate-400 mb-1">Tráfico Orgánico Est.</div>
-                            <div id="metric-traffic" class="text-3xl font-extrabold text-white">42,400</div>
-                            <div class="text-xs text-emerald-400 mt-2 font-medium flex items-center gap-1">
-                                <i class="fa-solid fa-arrow-trend-up"></i> +14.2% este mes
-                            </div>
-                        </div>
-
-                        <div class="bg-slate-950 p-5 rounded-xl border border-slate-800/80 hover:border-amber-500/40 transition">
-                            <div class="text-xs text-slate-400 mb-1">Keywords Posicionadas</div>
-                            <div id="metric-keywords" class="text-3xl font-extrabold text-white">2,550</div>
-                            <div class="text-xs text-emerald-400 mt-2 font-medium flex items-center gap-1">
-                                <i class="fa-solid fa-circle-plus"></i> +112 nuevas
-                            </div>
-                        </div>
-
-                        <div class="bg-slate-950 p-5 rounded-xl border border-slate-800/80 hover:border-emerald-500/40 transition">
-                            <div class="text-xs text-slate-400 mb-1">Leads Captados CRM</div>
-                            <div id="metric-leads" class="text-3xl font-extrabold text-white">390</div>
-                            <div class="text-xs text-amber-400 mt-2 font-medium flex items-center gap-1">
-                                <i class="fa-solid fa-bullseye"></i> 3.1% tasa conv.
-                            </div>
-                        </div>
-
-                        <div class="bg-slate-950 p-5 rounded-xl border border-slate-800/80 hover:border-sky-500/40 transition">
-                            <div class="text-xs text-slate-400 mb-1">Tasa de Rebote</div>
-                            <div class="text-3xl font-extrabold text-white">41.2%</div>
-                            <div class="text-xs text-emerald-400 mt-2 font-medium flex items-center gap-1">
-                                <i class="fa-solid fa-arrow-trend-down"></i> -2.4% optimizado
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Fila 2: Gráfico Dinámico y Tabla de Keywords -->
-                    <div class="grid md:grid-cols-2 gap-8 pt-2">
-                        <!-- Gráfico de Tráfico Dinámico -->
-                        <div class="bg-slate-950 p-6 rounded-xl border border-slate-800">
-                            <div class="flex items-center justify-between mb-6">
-                                <h5 class="text-sm font-bold text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-chart-column text-orange-500"></i> Evolución de Tráfico (Últimos 6 Meses)
-                                </h5>
-                                <span class="text-[10px] bg-slate-900 border border-slate-800 text-slate-400 px-2 py-1 rounded">Visitas únicas</span>
-                            </div>
-
-                            <div class="flex items-end justify-between h-44 gap-3 pt-6 border-b border-slate-800 pb-2">
-                                <div class="w-full bg-slate-900 rounded-t flex flex-col justify-end items-center group relative h-full">
-                                    <div id="bar-1" class="w-full bg-orange-500/40 rounded-t group-hover:bg-orange-500 transition-all duration-500" style="height: 45%;"></div>
-                                    <span class="text-[10px] text-slate-500 mt-2">Mayo</span>
-                                </div>
-                                <div class="w-full bg-slate-900 rounded-t flex flex-col justify-end items-center group relative h-full">
-                                    <div id="bar-2" class="w-full bg-orange-500/55 rounded-t group-hover:bg-orange-500 transition-all duration-500" style="height: 58%;"></div>
-                                    <span class="text-[10px] text-slate-500 mt-2">Junio</span>
-                                </div>
-                                <div class="w-full bg-slate-900 rounded-t flex flex-col justify-end items-center group relative h-full">
-                                    <div id="bar-3" class="w-full bg-orange-500/70 rounded-t group-hover:bg-orange-500 transition-all duration-500" style="height: 68%;"></div>
-                                    <span class="text-[10px] text-slate-500 mt-2">Julio</span>
-                                </div>
-                                <div class="w-full bg-slate-900 rounded-t flex flex-col justify-end items-center group relative h-full">
-                                    <div id="bar-4" class="w-full bg-orange-500/80 rounded-t group-hover:bg-orange-500 transition-all duration-500" style="height: 80%;"></div>
-                                    <span class="text-[10px] text-slate-500 mt-2">Ago</span>
-                                </div>
-                                <div class="w-full bg-slate-900 rounded-t flex flex-col justify-end items-center group relative h-full">
-                                    <div id="bar-5" class="w-full bg-orange-500/90 rounded-t group-hover:bg-orange-500 transition-all duration-500" style="height: 88%;"></div>
-                                    <span class="text-[10px] text-slate-500 mt-2">Sept</span>
-                                </div>
-                                <div class="w-full bg-slate-900 rounded-t flex flex-col justify-end items-center group relative h-full">
-                                    <div id="bar-6" class="w-full bg-orange-500 rounded-t shadow-lg shadow-orange-500/30 transition-all duration-500" style="height: 100%;"></div>
-                                    <span class="text-[10px] text-orange-400 font-bold mt-2">Oct</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Tabla de Palabras Clave TOP -->
-                        <div class="bg-slate-950 p-6 rounded-xl border border-slate-800">
-                            <h5 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
-                                <i class="fa-solid fa-key text-amber-400"></i> Top Palabras Clave Posicionadas
-                            </h5>
-
-                            <div class="space-y-3">
-                                <div class="flex items-center justify-between text-xs py-2.5 border-b border-slate-800">
-                                    <span id="kw-1-name" class="text-slate-200 font-medium truncate max-w-[180px]">comprar en google.com</span>
-                                    <span class="text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Pos. #1</span>
-                                    <span class="text-slate-400 font-mono">12.4K vol.</span>
-                                </div>
-
-                                <div class="flex items-center justify-between text-xs py-2.5 border-b border-slate-800">
-                                    <span id="kw-2-name" class="text-slate-200 font-medium truncate max-w-[180px]">google.com precios y servicios</span>
-                                    <span class="text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Pos. #2</span>
-                                    <span class="text-slate-400 font-mono">8.1K vol.</span>
-                                </div>
-
-                                <div class="flex items-center justify-between text-xs py-2.5 border-b border-slate-800">
-                                    <span id="kw-3-name" class="text-slate-200 font-medium truncate max-w-[180px]">alternativas a google.com</span>
-                                    <span class="text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Pos. #4</span>
-                                    <span class="text-slate-400 font-mono">4.5K vol.</span>
-                                </div>
-
-                                <div class="flex items-center justify-between text-xs py-2.5">
-                                    <span id="kw-4-name" class="text-slate-200 font-medium truncate max-w-[180px]">opiniones google.com</span>
-                                    <span class="text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Pos. #5</span>
-                                    <span class="text-slate-400 font-mono">2.9K vol.</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+      <div class="panels">
+        <section class="panel">
+          <div class="panel-head">
+            <h3>Visitas orgánicas al mes (simuladas)</h3>
+            <div class="seg" role="group" aria-label="Periodo">
+              <button type="button" data-range="6" aria-pressed="true">6 meses</button>
+              <button type="button" data-range="12" aria-pressed="false">12 meses</button>
             </div>
+          </div>
+          <div class="chart" id="chart"></div>
+          <details><summary>Ver los datos en tabla</summary><table id="chart-table"></table></details>
         </section>
-
-        <!-- PÁGINA 4: PLANES Y PRECIOS -->
-        <section id="pricing" class="page-view hidden py-16">
-            <div class="max-w-7xl mx-auto px-6">
-                <div class="text-center max-w-3xl mx-auto mb-16">
-                    <span class="bg-orange-500/10 text-orange-400 border border-orange-500/20 text-xs px-3 py-1.5 rounded-full font-medium inline-block mb-4">
-                        Inversión Inteligente
-                    </span>
-                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Planes Transparentes para Cada Etapa</h2>
-                    <p class="text-slate-400 text-base">Elegidos por más de 12,000 negocios para escalar tráfico y captación de clientes sin sorpresas ni costes ocultos.</p>
-                </div>
-
-                <div class="grid md:grid-cols-3 gap-8 items-stretch">
-                    <!-- Plan 1: Starter -->
-                    <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl flex flex-col justify-between hover:border-slate-700 transition shadow-xl">
-                        <div>
-                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Para Emprendedores</span>
-                            <h3 class="text-2xl font-bold text-white mt-1 mb-2">Starter</h3>
-                            <div class="text-4xl font-extrabold text-white mb-6">$29 <span class="text-sm font-normal text-slate-400">/mes</span></div>
-                            
-                            <p class="text-xs text-slate-400 mb-6">Ideal para pequeños negocios o proyectos personales que están dando sus primeros pasos en SEO.</p>
-                            
-                            <div class="border-t border-slate-800/80 pt-6 space-y-3 text-xs text-slate-300">
-                                <div class="flex items-center gap-2.5"><i class="fa-solid fa-check text-orange-500"></i> <span>Rastreo de <strong>500 Keywords</strong></span></div>
-                                <div class="flex items-center gap-2.5"><i class="fa-solid fa-check text-orange-500"></i> <span><strong>1,000 Contactos</strong> en CRM</span></div>
-                                <div class="flex items-center gap-2.5"><i class="fa-solid fa-check text-orange-500"></i> <span>Auditoría de 1 Sitio Web</span></div>
-                                <div class="flex items-center gap-2.5"><i class="fa-solid fa-check text-orange-500"></i> <span>Informes básicos en PDF</span></div>
-                                <div class="flex items-center gap-2.5"><i class="fa-solid fa-check text-orange-500"></i> <span>Soporte estándar por correo</span></div>
-                            </div>
-                        </div>
-                        <button onclick="window.checkoutFirebase('https://buy.stripe.com/00w3cx2TedbB9jJetZ2Ji01', 'Starter ($29/mes)')" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-medium py-3 rounded-xl transition text-center block mt-8">Elegir Starter</button>
-                    </div>
-
-                    <!-- Plan 2: Growth Pro (Destacado) -->
-                    <div class="bg-slate-900 border-2 border-orange-500 p-8 rounded-2xl flex flex-col justify-between shadow-2xl relative">
-                        <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-orange-500 text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-md">
-                            MÁS POPULAR
-                        </span>
-                        <div>
-                            <span class="text-xs font-semibold text-orange-400 uppercase tracking-wider">Para Empresas en Crecimiento</span>
-                            <h3 class="text-2xl font-bold text-white mt-1 mb-2">Growth Pro</h3>
-                            <div class="text-4xl font-extrabold text-white mb-6">$79 <span class="text-sm font-normal text-slate-400">/mes</span></div>
-                            
-                            <p class="text-xs text-slate-400 mb-6">La solución más completa para acelerar ventas, dominar palabras clave y automatizar Inbound CRM.</p>
-                            
-                            <div class="border-t border-slate-800/80 pt-6 space-y-3 text-xs text-slate-200">
-                                <div class="flex items-center gap-2.5"><i class="fa-solid fa-check text-orange-400"></i> <span>Rastreo de <strong>5,000 Keywords</strong></span></div>
-                                <div class="flex items-center gap-2.5"><i class="fa-solid fa-check text-orange-400"></i> <span><strong>10,000 Contactos</strong> CRM e Inbound</span></div>
-                                <div class="flex items-center gap-2.5"><i class="fa-solid fa-check text-orange-400"></i> <span>Auditoría de 5 Sitios Web</span></div>
-                                <div class="flex items-center gap-2.5"><i class="fa-solid fa-check text-orange-400"></i> <span>Análisis de Competencia Ilimitado</span></div>
-                                <div class="flex items-center gap-2.5"><i class="fa-solid fa-check text-orange-400"></i> <span>Email Marketing Automatizado</span></div>
-                                <div class="flex items-center gap-2.5"><i class="fa-solid fa-check text-orange-400"></i> <span>Soporte Prioritario 24/7</span></div>
-                            </div>
-                        </div>
-                        <button onclick="window.checkoutFirebase('https://buy.stripe.com/dRm7sN0L6efF0NddpV2Ji02', 'Growth Pro ($79/mes)')" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3.5 rounded-xl transition text-center block mt-8 shadow-lg shadow-orange-500/25">Contratar Growth Pro</button>
-                    </div>
-
-                    <!-- Plan 3: Enterprise -->
-                    <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl flex flex-col justify-between hover:border-slate-700 transition shadow-xl">
-                        <div>
-                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Para Grandes Marcas y Agencias</span>
-                            <h3 class="text-2xl font-bold text-white mt-1 mb-2">Enterprise</h3>
-                            <div class="text-4xl font-extrabold text-white mb-6">$199 <span class="text-sm font-normal text-slate-400">/mes</span></div>
-                            
-                            <p class="text-xs text-slate-400 mb-6">Máxima potencia con acceso a API, integraciones avanzadas y gestión ilimitada de clientes.</p>
-                            
-                            <div class="border-t border-slate-800/80 pt-6 space-y-3 text-xs text-slate-300">
-                                <div class="flex items-center gap-2.5"><i class="fa-solid fa-check text-orange-500"></i> <span>Rastreo de <strong>25,000 Keywords</strong></span></div>
-                                <div class="flex items-center gap-2.5"><i class="fa-solid fa-check text-orange-500"></i> <span>Contactos CRM <strong>Ilimitados</strong></span></div>
-                                <div class="flex items-center gap-2.5"><i class="fa-solid fa-check text-orange-500"></i> <span>Dominios e Informes ilimitados</span></div>
-                                <div class="flex items-center gap-2.5"><i class="fa-solid fa-check text-orange-500"></i> <span>Acceso completo a la API de datos</span></div>
-                                <div class="flex items-center gap-2.5"><i class="fa-solid fa-check text-orange-500"></i> <span>Gerente de cuenta dedicado</span></div>
-                            </div>
-                        </div>
-                        <button onclick="window.checkoutFirebase('https://buy.stripe.com/bJe28t2TefjJbrR0D92Ji00', 'Enterprise ($199/mes)')" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-medium py-3 rounded-xl transition text-center block mt-8">Elegir Enterprise</button>
-                    </div>
-                </div>
-            </div>
+        <section class="panel">
+          <div class="panel-head"><h3>Mejores palabras clave (simuladas)</h3></div>
+          <table id="keywords"></table>
         </section>
-    </main>
-
-    <!-- MODAL: INICIAR SESIÓN -->
-    <div id="modal-login" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl p-6 relative shadow-2xl">
-            <button onclick="closeModal('modal-login')" class="absolute top-4 right-4 text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
-            <h3 class="text-2xl font-bold text-white mb-2">Iniciar Sesión</h3>
-            <form onsubmit="window.handleLoginFirebase(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">Correo Electrónico</label>
-                    <input id="login-email" type="email" required placeholder="tu@email.com" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">Contraseña</label>
-                    <input id="login-password" type="password" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500">
-                </div>
-                <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-medium py-2.5 rounded-lg transition">Acceder</button>
-            </form>
-        </div>
+      </div>
     </div>
+  </div>
+</main>
 
-    <!-- MODAL: REGISTRO -->
-    <div id="modal-register" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl p-6 relative shadow-2xl">
-            <button onclick="closeModal('modal-register')" class="absolute top-4 right-4 text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
-            <h3 class="text-2xl font-bold text-white mb-2">Comenzar Prueba Gratis</h3>
-            <form onsubmit="window.handleRegisterFirebase(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">Nombre Completo</label>
-                    <input id="reg-name" type="text" required placeholder="Tu Nombre" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">Correo Electrónico</label>
-                    <input id="reg-email" type="email" required placeholder="tu@email.com" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">Contraseña (Mín. 6 caracteres)</label>
-                    <input id="reg-password" type="password" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500">
-                </div>
-                <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-medium py-2.5 rounded-lg transition">Crear Cuenta Gratis</button>
-            </form>
-        </div>
-    </div>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#inicio">GrowthPulse</a>
+    <nav aria-label="Pie de página"><a href="#inicio">Inicio</a><a href="#herramientas">Herramientas</a><a href="#metricas">Métricas</a></nav>
+    <p>&copy; 2026 GrowthPulse. Todos los derechos reservados.</p>
+  </div>
+</footer>
 
-    <!-- MODAL: ÉXITO DE REGISTRO -->
-    <div id="modal-success" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-emerald-500/50 w-full max-w-sm rounded-2xl p-6 text-center shadow-2xl space-y-4">
-            <div class="w-16 h-16 bg-emerald-500/10 text-emerald-400 rounded-full flex items-center justify-center mx-auto text-3xl">
-                <i class="fa-solid fa-circle-check"></i>
-            </div>
-            <h3 class="text-xl font-bold text-white">¡Cuenta creada con éxito!</h3>
-            <p class="text-xs text-slate-400">Te has registrado correctamente en GrowthPulse. Tu sesión se ha iniciado de forma automática.</p>
-        </div>
-    </div>
+<!-- VENTANAS -->
+<dialog id="login" aria-labelledby="login-t">
+  <div class="dlg-head"><h2 id="login-t">Iniciar sesión</h2><button class="close" type="button" data-close aria-label="Cerrar">&times;</button></div>
+  <form id="login-form">
+    <div class="field"><label for="login-email">Correo electrónico</label><input class="input" id="login-email" type="email" required autocomplete="email"></div>
+    <div class="field"><label for="login-password">Contraseña</label><input class="input" id="login-password" type="password" required autocomplete="current-password"></div>
+    <p class="form-msg" role="alert" hidden></p>
+    <button class="btn btn-main" type="submit">Iniciar sesión</button>
+  </form>
+  <p class="swap"><button class="link" type="button" id="forgot">He olvidado mi contraseña</button><br>¿No tienes cuenta? <button class="link" type="button" data-open="register">Crear cuenta</button></p>
+</dialog>
 
-    <!-- MODAL: CERRAR SESIÓN -->
-    <div id="modal-logout" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-2xl p-6 relative shadow-2xl text-center">
-            <h3 class="text-xl font-bold text-white mb-2">¿Quieres cerrar sesión?</h3>
-            <div class="flex gap-3 mt-6">
-                <button onclick="closeModal('modal-logout')" class="w-1/2 bg-slate-800 text-white py-2.5 rounded-lg text-sm">Cancelar</button>
-                <button onclick="window.confirmLogoutFirebase()" class="w-1/2 bg-orange-500 text-white py-2.5 rounded-lg text-sm">Cerrar Sesión</button>
-            </div>
-        </div>
-    </div>
+<dialog id="register" aria-labelledby="register-t">
+  <div class="dlg-head"><h2 id="register-t">Crear cuenta</h2><button class="close" type="button" data-close aria-label="Cerrar">&times;</button></div>
+  <form id="register-form">
+    <div class="field"><label for="reg-name">Nombre completo</label><input class="input" id="reg-name" type="text" required autocomplete="name"></div>
+    <div class="field"><label for="reg-email">Correo electrónico</label><input class="input" id="reg-email" type="email" required autocomplete="email"></div>
+    <div class="field"><label for="reg-password">Contraseña (mínimo 6 caracteres)</label><input class="input" id="reg-password" type="password" required minlength="6" autocomplete="new-password"></div>
+    <p class="form-msg" role="alert" hidden></p>
+    <button class="btn btn-main" type="submit">Crear cuenta</button>
+  </form>
+  <p class="swap">¿Ya tienes cuenta? <button class="link" type="button" data-open="login">Iniciar sesión</button></p>
+</dialog>
 
-    <!-- PIE DE PÁGINA (4 COLUMNAS) -->
-    <footer class="border-t border-slate-800 bg-slate-950 text-slate-400 pt-16 pb-12 text-sm mt-auto">
-        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-10">
-            <div class="space-y-4">
-                <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('home')">
-                    <div class="bg-orange-500 p-2 rounded-lg text-white font-bold text-xl flex items-center justify-center w-8 h-8">
-                        <i class="fa-solid fa-chart-line text-sm"></i>
-                    </div>
-                    <span class="text-lg font-bold tracking-tight text-white">GrowthPulse</span>
-                </div>
-                <p class="text-xs text-slate-400 leading-relaxed">
-                    Plataforma híbrida que combina datos de analítica SEO y gestión de relaciones Inbound CRM para potenciar el crecimiento digital de tu negocio.
-                </p>
-                <div class="flex gap-4 text-slate-400 pt-2">
-                    <a href="#" class="hover:text-orange-500 transition"><i class="fa-brands fa-twitter"></i></a>
-                    <a href="#" class="hover:text-orange-500 transition"><i class="fa-brands fa-linkedin"></i></a>
-                    <a href="#" class="hover:text-orange-500 transition"><i class="fa-brands fa-github"></i></a>
-                </div>
-            </div>
-            <div>
-                <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-4">Plataforma</h4>
-                <ul class="space-y-2.5 text-xs">
-                    <li><button onclick="navigateTo('home')" class="hover:text-white transition">Inicio</button></li>
-                    <li><button onclick="navigateTo('tools')" class="hover:text-white transition">Herramientas SEO & CRM</button></li>
-                    <li><button onclick="navigateTo('metrics')" class="hover:text-white transition">Métricas en Tiempo Real</button></li>
-                    <li><button onclick="navigateTo('pricing')" class="hover:text-white transition">Planes y Precios</button></li>
-                </ul>
-            </div>
+<dialog id="logout" aria-labelledby="logout-t">
+  <h2 id="logout-t">¿Quieres cerrar sesión?</h2>
+  <div class="actions"><button class="btn btn-line" type="button" data-close>Cancelar</button><button class="btn btn-main" type="button" id="confirm-logout">Cerrar sesión</button></div>
+</dialog>
 
-            <div>
-                <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-4">Soluciones</h4>
-                <ul class="space-y-2.5 text-xs text-slate-400">
-                    <li><span class="hover:text-white cursor-pointer transition">Investigación de Keywords</span></li>
-                    <li><span class="hover:text-white cursor-pointer transition">Gestión de Embudos CRM</span></li>
-                    <li><span class="hover:text-white cursor-pointer transition">Email Marketing Automatizado</span></li>
-                    <li><span class="hover:text-white cursor-pointer transition">Auditorías Técnicas Web</span></li>
-                </ul>
-            </div>
+<div class="toast" id="toast" role="status" hidden></div>
 
-            <div>
-                <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-4">Infraestructura</h4>
-                <div class="space-y-3 text-xs">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span class="text-slate-300">Alojado en GitHub Pages</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-slate-400">
-                        <i class="fa-solid fa-lock text-slate-500"></i>
-                        <span>Pagos seguros con Stripe</span>
-                    </div>
-                    <p class="text-[11px] text-slate-500 pt-2 border-t border-slate-900">
-                        &copy; 2026 GrowthPulse. Todos los derechos reservados.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </footer>
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const num = n => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' });
+const dec = n => n.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+// Crea elementos con texto seguro (nunca se inserta HTML escrito por el usuario)
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text != null) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+
+/* ---------- Navegación ---------- */
+const VIEWS = { inicio: 'GrowthPulse: SEO e Inbound CRM en un solo lugar', herramientas: 'Herramientas | GrowthPulse', metricas: 'Métricas | GrowthPulse' };
+let currentView = null;
+
+function route() {
+  const [name, query] = location.hash.slice(1).split('?');
+  const view = Object.hasOwn(VIEWS, name) ? name : 'inicio';
+  $$('.view').forEach(v => { v.hidden = v.id !== 'view-' + view; });
+  $$('#menu > a').forEach(a => {
+    if (a.hash === '#' + view) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  document.title = VIEWS[view];
+  closeMenu();
+  if (view === 'metricas') {
+    showDomain(cleanDomain(new URLSearchParams(query).get('d') || '') || 'tusitio.com');
+  }
+  if (currentView && currentView !== view) {
+    window.scrollTo(0, 0);
+    $('#view-' + view + ' h1').focus({ preventScroll: true });
+  }
+  currentView = view;
+}
+
+function closeMenu() {
+  $('#menu').classList.remove('open');
+  $('#burger').setAttribute('aria-expanded', 'false');
+}
+$('#burger').addEventListener('click', () => {
+  $('#burger').setAttribute('aria-expanded', String($('#menu').classList.toggle('open')));
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#menu').classList.contains('open')) { closeMenu(); $('#burger').focus(); }
+});
+$('#skip').addEventListener('click', e => { e.preventDefault(); $('#contenido').focus(); });
+
+/* ---------- Dominio ---------- */
+function cleanDomain(value) {
+  try {
+    const host = new URL('https://' + value.trim().replace(/^https?:\/\//i, '')).hostname.replace(/^www\./, '');
+    return /^([a-z0-9-]+\.)+[a-z][a-z0-9-]+$/.test(host) ? host : '';
+  } catch { return ''; }
+}
+
+$$('[data-domain]').forEach(form => {
+  const input = form.elements.domain;
+  const error = document.getElementById(input.getAttribute('aria-describedby'));
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const domain = cleanDomain(input.value);
+    error.hidden = !!domain;
+    error.textContent = domain ? '' : 'Escribe un dominio completo, por ejemplo tusitio.com.';
+    input.setAttribute('aria-invalid', String(!domain));
+    if (!domain) return input.focus();
+    location.hash = 'metricas?d=' + encodeURIComponent(domain);
+  });
+  input.addEventListener('input', () => { error.hidden = true; input.removeAttribute('aria-invalid'); });
+});
+
+// Números pseudoaleatorios repetibles: el mismo texto da siempre el mismo resultado
+function seeded(text) {
+  let h = 2166136261;
+  for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => {
+    h = h + 0x6D2B79F5 | 0;
+    let t = Math.imul(h ^ h >>> 15, 1 | h);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- Línea de pulso de la portada ---------- */
+function drawPulse(text) {
+  const r = seeded(text || 'growthpulse');
+  let d = 'M0 140', x = 30 + r() * 60;
+  while (x < 1120) {
+    const up = 50 + r() * 80;
+    d += `H${x.toFixed(0)}l10 -14l10 14h12l8 12l14 ${-(up + 12).toFixed(0)}l16 ${(up + 34).toFixed(0)}l10 -34h14l12 -18l14 18`;
+    x += 190 + r() * 130;
+  }
+  $('#pulse path').setAttribute('d', d + 'H1200');
+}
+$('#hero-domain').addEventListener('input', e => drawPulse(e.target.value.trim()));
+
+/* ---------- Panel de métricas (DATOS SIMULADOS) ----------
+   Para usar datos reales, sustituye demoData() por una llamada a tu
+   servidor que devuelva la misma estructura, y quita los avisos de demostración. */
+function demoData(domain) {
+  const r = seeded(domain);
+  const now = new Date();
+  const months = [];
+  let visits = 3000 + r() * 40000;
+  for (let i = 11; i >= 0; i--) {
+    visits *= 0.96 + r() * 0.17;
+    months.push({ date: new Date(now.getFullYear(), now.getMonth() - i, 1), visits: Math.round(visits) });
+  }
+  const last = months[11].visits, conv = 1.5 + r() * 3;
+  const brand = domain.split('.')[0].replace(/-/g, ' ');
+  let pos = 0;
+  const keywords = [brand, brand + ' opiniones', brand + ' contacto', 'alternativas a ' + brand, 'comprar en ' + brand].map(name => {
+    pos += 1 + Math.floor(r() * 3);
+    return { name, pos, volume: Math.round((300 + r() * 9000) / 10) * 10 };
+  });
+  return {
+    months, keywords, conv,
+    change: (last / months[10].visits - 1) * 100,
+    total: Math.round(last / (12 + r() * 10)), fresh: Math.round(10 + r() * 120),
+    leads: Math.round(last * conv / 100), bounce: 32 + r() * 26,
+    health: Math.round(62 + r() * 36), authority: Math.round(18 + r() * 62)
+  };
+}
+
+let data = null, range = 6;
+const monthName = (d, style) => d.toLocaleDateString('es-ES', style === 'long' ? { month: 'long', year: 'numeric' } : { month: 'short' });
+
+function fillTable(table, heads, rows) {
+  const thead = el('thead'), tbody = el('tbody'), tr = el('tr');
+  heads.forEach(h => { const th = el('th', h); th.scope = 'col'; tr.append(th); });
+  thead.append(tr);
+  rows.forEach(row => { const line = el('tr'); row.forEach(c => line.append(el('td', c))); tbody.append(line); });
+  table.replaceChildren(thead, tbody);
+}
+
+function showDomain(domain) {
+  data = demoData(domain);
+  $('#site').textContent = domain;
+  $('#site-sub').textContent = `Salud web ${data.health}/100, autoridad ${data.authority}/100`;
+  $('#kpis').replaceChildren(...[
+    ['Tráfico orgánico', num(data.months[11].visits), `${data.change < 0 ? '▼' : '▲'} ${dec(Math.abs(data.change))} % frente al mes anterior`],
+    ['Keywords posicionadas', num(data.total), `${num(data.fresh)} nuevas este mes`],
+    ['Contactos captados', num(data.leads), `${dec(data.conv)} % de conversión`],
+    ['Tasa de rebote', dec(data.bounce) + ' %', 'Visitas que no interactúan']
+  ].map(([label, value, sub]) => {
+    const box = el('div');
+    box.append(el('dt', label), el('dd', value), el('dd', sub, 'sub'));
+    return box;
+  }));
+  fillTable($('#keywords'), ['Keyword', 'Posición', 'Búsquedas'], data.keywords.map(k => [k.name, k.pos, num(k.volume)]));
+  drawChart();
+}
+
+function svgEl(tag, attrs, text) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function drawChart() {
+  const box = $('#chart'), W = box.clientWidth, H = box.clientHeight;
+  if (!data || !W) return;
+  const pts = data.months.slice(-range);
+  fillTable($('#chart-table'), ['Mes', 'Visitas'], pts.map(p => [monthName(p.date, 'long'), num(p.visits)]));
+
+  const L = 50, R = 18, T = 20, B = 30;
+  const max = Math.max(...pts.map(p => p.visits));
+  const mag = 10 ** Math.floor(Math.log10(max / 4));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s * 4 >= max);
+  const top = Math.ceil(max / step) * step;
+  const X = i => L + i * (W - L - R) / (pts.length - 1);
+  const Y = v => H - B - v / top * (H - T - B);
+
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, tabindex: 0, role: 'img',
+    'aria-label': `Visitas simuladas de los últimos ${range} meses: de ${num(pts[0].visits)} a ${num(pts.at(-1).visits)}. Usa las flechas para recorrerlas.` });
+  for (let v = 0; v <= top + step / 2; v += step) {
+    svg.append(svgEl('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: '#273247' }),
+      svgEl('text', { x: L - 10, y: Y(v) + 4, 'text-anchor': 'end' }, v >= 1000 ? (v / 1000).toLocaleString('es-ES') + ' k' : num(v)));
+  }
+  const every = W / pts.length < 38 ? 2 : 1;
+  pts.forEach((p, i) => {
+    if ((pts.length - 1 - i) % every === 0) svg.append(svgEl('text', { x: X(i), y: H - 8, 'text-anchor': 'middle' }, monthName(p.date)));
+  });
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(p.visits)}`).join('');
+  const guide = svgEl('line', { y1: T, y2: H - B, stroke: '#61708b', visibility: 'hidden' });
+  const dot = svgEl('circle', { r: 5, fill: '#f97316', stroke: '#131a27', 'stroke-width': 2 });
+  svg.append(svgEl('path', { d: `${line}L${W - R} ${Y(0)}L${L} ${Y(0)}Z`, fill: '#f97316', opacity: .12 }), guide,
+    svgEl('path', { d: line, fill: 'none', stroke: '#f97316', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }), dot);
+
+  const tip = el('div', null, 'tip');
+  tip.setAttribute('role', 'status');
+  let active = pts.length - 1;
+  const place = i => { dot.setAttribute('cx', X(i)); dot.setAttribute('cy', Y(pts[i].visits)); };
+  const show = i => {
+    active = i; place(i);
+    guide.setAttribute('x1', X(i)); guide.setAttribute('x2', X(i)); guide.setAttribute('visibility', 'visible');
+    tip.replaceChildren(el('strong', num(pts[i].visits)), monthName(pts[i].date, 'long'));
+    tip.hidden = false;
+    const half = tip.offsetWidth / 2;
+    tip.style.left = Math.min(W - half, Math.max(half, X(i))) + 'px';
+    tip.style.top = (Y(pts[i].visits) < 80 ? Y(pts[i].visits) + 16 : 0) + 'px';
+  };
+  const hide = () => { tip.hidden = true; guide.setAttribute('visibility', 'hidden'); active = pts.length - 1; place(active); };
+  const point = e => {
+    const x = e.clientX - svg.getBoundingClientRect().left;
+    show(Math.min(pts.length - 1, Math.max(0, Math.round((x - L) / (W - L - R) * (pts.length - 1)))));
+  };
+  svg.addEventListener('pointermove', point);
+  svg.addEventListener('pointerdown', point);
+  svg.addEventListener('pointerleave', hide);
+  svg.addEventListener('blur', hide);
+  svg.addEventListener('keydown', e => {
+    const move = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!move) return;
+    e.preventDefault();
+    show(Math.min(pts.length - 1, Math.max(0, tip.hidden ? active : active + move)));
+  });
+  box.replaceChildren(svg, tip);
+  hide();
+}
+$$('[data-range]').forEach(b => b.addEventListener('click', () => {
+  range = +b.dataset.range;
+  $$('[data-range]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  drawChart();
+}));
+let chartWidth = 0;
+new ResizeObserver(([entry]) => {
+  if (entry.contentRect.width !== chartWidth) { chartWidth = entry.contentRect.width; drawChart(); }
+}).observe($('#chart'));
+
+/* ---------- Editor del resultado de Google ---------- */
+const ruler = document.createElement('canvas').getContext('2d');
+function widthOf(text, size) { ruler.font = size + 'px Arial'; return ruler.measureText(text).width; }
+function cut(text, size, limit) {
+  if (widthOf(text, size) <= limit) return text;
+  while (text && widthOf(text + ' …', size) > limit) text = text.slice(0, -1);
+  return text.trimEnd() + ' …';
+}
+const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const TITLE_MAX = 580, DESC_MAX = 960;
+
+function updateSnippet() {
+  const kw = $('#s-kw').value.trim(), title = $('#s-title').value.trim(), desc = $('#s-desc').value.trim();
+  const url = $('#s-url').value.trim().replace(/^https?:\/\//i, '');
+  const tw = widthOf(title, 20), dw = widthOf(desc, 14);
+  $('#p-url').textContent = url.split('/').filter(Boolean).join(' › ') || 'tusitio.com';
+  $('#p-title').textContent = cut(title, 20, TITLE_MAX) || 'Título de tu página';
+  $('#p-desc').textContent = cut(desc, 14, DESC_MAX) || 'Descripción de tu página.';
+  [['#m-title', tw / TITLE_MAX], ['#m-desc', dw / DESC_MAX]].forEach(([id, ratio]) => {
+    $(id).classList.toggle('over', ratio > 1);
+    $(id + ' i').style.width = Math.min(100, ratio * 100) + '%';
+  });
+  const size = (w, max, what) => !w ? [false, `Falta ${what}.`]
+    : w > max ? [false, `Google cortará ${what}: acórtalo un poco.`.replace('acórtalo', what.startsWith('la') ? 'acórtala' : 'acórtalo')]
+    : w < max * .5 ? [false, `Te queda espacio para ampliar ${what}.`]
+    : [true, `El largo de ${what} es adecuado.`.replace('de el ', 'del ')];
+  const has = (text, where) => !kw ? [false, 'Escribe tu palabra clave para comprobarla.']
+    : plain(text).includes(plain(kw)) ? [true, `La palabra clave aparece en ${where}.`]
+    : [false, `Incluye la palabra clave en ${where}.`];
+  const list = [size(tw, TITLE_MAX, 'el título'), size(dw, DESC_MAX, 'la descripción'), has(title, 'el título')];
+  if (kw) list.push(has(desc, 'la descripción'));
+  $('#checks').replaceChildren(...list.map(([ok, text]) => {
+    const li = el('li', null, ok ? 'ok' : '');
+    li.append(el('b', ok ? 'Bien' : 'Mejorar'), el('span', text));
+    return li;
+  }));
+}
+['#s-kw', '#s-title', '#s-desc', '#s-url'].forEach(id => $(id).addEventListener('input', updateSnippet));
+
+/* ---------- Ventanas y avisos ---------- */
+document.addEventListener('click', e => {
+  const open = e.target.closest('[data-open]');
+  if (open) {
+    $$('dialog[open]').forEach(d => d.close());
+    closeMenu();
+    const dialog = document.getElementById(open.dataset.open);
+    const msg = $('.form-msg', dialog);
+    if (msg) msg.hidden = true;
+    dialog.showModal();
+    $('.input', dialog)?.focus();
+  }
+  if (e.target.closest('[data-close]')) e.target.closest('dialog').close();
+});
+let toastTimer;
+function toast(text) {
+  $('#toast').textContent = text;
+  $('#toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 5000);
+}
+function formMessage(form, text, good = false) {
+  const p = $('.form-msg', form);
+  p.textContent = text;
+  p.className = 'form-msg ' + (good ? 'good' : 'error');
+  p.hidden = false;
+}
+
+/* ---------- Cuentas con Firebase ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyDZi3aI25TsZbjb9c1KzPMGEQLjIScii6g",
+  authDomain: "growthpulse-66a07.firebaseapp.com",
+  projectId: "growthpulse-66a07",
+  storageBucket: "growthpulse-66a07.firebasestorage.app",
+  messagingSenderId: "543270489864",
+  appId: "1:543270489864:web:f7baef1ac41194649266bd",
+  measurementId: "G-QMK6RS22VE"
+};
+const CDN = 'https://www.gstatic.com/firebasejs/10.8.0/';
+const firebaseReady = Promise.all(['app', 'auth', 'firestore'].map(m => import(`${CDN}firebase-${m}.js`)))
+  .then(([app, A, F]) => {
+    const instance = app.initializeApp(firebaseConfig);
+    const auth = A.getAuth(instance);
+    auth.languageCode = 'es';
+    A.onAuthStateChanged(auth, renderAccount);
+    return { A, F, auth, db: F.getFirestore(instance) };
+  });
+firebaseReady.catch(e => console.error('Firebase no está disponible:', e));
+
+function renderAccount(user) {
+  $$('[data-guest]').forEach(e => { e.hidden = !!user; });
+  $$('[data-member]').forEach(e => { e.hidden = !user; });
+  $('#who').textContent = user ? user.displayName || user.email : '';
+}
+
+const ERRORS = {
+  'auth/email-already-in-use': 'Este correo ya está registrado. Inicia sesión.',
+  'auth/weak-password': 'La contraseña es demasiado débil. Usa al menos 6 caracteres.',
+  'auth/invalid-email': 'Revisa el correo: no parece válido.',
+  'auth/invalid-credential': 'El correo o la contraseña no son correctos.',
+  'auth/user-not-found': 'El correo o la contraseña no son correctos.',
+  'auth/wrong-password': 'El correo o la contraseña no son correctos.',
+  'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos y vuelve a probar.',
+  'auth/network-request-failed': 'No hay conexión. Comprueba tu internet y vuelve a probar.'
+};
+const explain = e => ERRORS[e.code] || 'No hemos podido completar la acción. Vuelve a probar en unos minutos.';
+
+function onSubmit(form, action) {
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const button = $('[type=submit]', form);
+    $('.form-msg', form).hidden = true;
+    button.disabled = true;
+    try {
+      await action(await firebaseReady);
+      form.closest('dialog').close();
+      form.reset();
+    } catch (err) {
+      console.error(err);
+      formMessage(form, explain(err));
+    } finally { button.disabled = false; }
+  });
+}
+
+onSubmit($('#login-form'), async ({ A, auth }) => {
+  await A.signInWithEmailAndPassword(auth, $('#login-email').value.trim(), $('#login-password').value);
+  toast('Has iniciado sesión.');
+});
+
+onSubmit($('#register-form'), async ({ A, F, auth, db }) => {
+  const name = $('#reg-name').value.trim(), email = $('#reg-email').value.trim();
+  const { user } = await A.createUserWithEmailAndPassword(auth, email, $('#reg-password').value);
+  toast('Cuenta creada. Ya has iniciado sesión.');
+  // La cuenta ya existe: si falla algo de aquí en adelante, no se bloquea el registro.
+  A.updateProfile(user, { displayName: name }).then(() => renderAccount(auth.currentUser)).catch(console.error);
+  // Mismos campos que antes, para no romper los datos que ya tienes en Firestore.
+  F.setDoc(F.doc(db, 'users', user.uid), {
+    nombre: name, email, fechaRegistro: new Date().toLocaleString('es-ES'),
+    planPagado: 'Ninguno (Prueba Gratuita)', metodoPago: 'Pendiente',
+    fechaFinPlan: 'Sin Suscripción Activa', isPaid: false
+  }).catch(e => console.error('No se guardó el perfil en Firestore:', e));
+});
+
+$('#forgot').addEventListener('click', async () => {
+  const form = $('#login-form'), email = $('#login-email');
+  if (!email.value.trim() || !email.checkValidity()) {
+    formMessage(form, 'Escribe tu correo arriba y vuelve a pulsar.');
+    return email.focus();
+  }
+  try {
+    const { A, auth } = await firebaseReady;
+    await A.sendPasswordResetEmail(auth, email.value.trim());
+  } catch (e) {
+    if (e.code !== 'auth/user-not-found') return formMessage(form, explain(e));
+  }
+  formMessage(form, 'Si ese correo tiene cuenta, recibirás un enlace para cambiar la contraseña.', true);
+});
+
+$('#confirm-logout').addEventListener('click', async () => {
+  $('#logout').close();
+  try {
+    const { A, auth } = await firebaseReady;
+    await A.signOut(auth);
+    toast('Has cerrado sesión.');
+  } catch (e) { toast(explain(e)); }
+});
+
+/* ---------- Arranque ---------- */
+drawPulse('');
+updateSnippet();
+window.addEventListener('hashchange', route);
+route();
+</script>
 </body>
 </html>
